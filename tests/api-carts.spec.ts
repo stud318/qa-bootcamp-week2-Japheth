@@ -1,14 +1,16 @@
 import { test, expect } from "@playwright/test";
 
 const API_URL = "https://api.practicesoftwaretesting.com";
-let cartId: string;
+let cartId: string | undefined;
 
 test.describe("Toolshop API Carts", () => {
   test.afterEach(async ({ request }) => {
-    if (cartId) {
-      await request.delete(`${API_URL}/carts/${cartId}`);
-      cartId = "";
-    }
+    if (!cartId) return; // test failed before a cart was created
+
+    const res = await request.delete(`${API_URL}/carts/${cartId}`);
+    expect([200, 204]).toContain(res.status());
+
+    cartId = undefined;
   });
 
   test("Test 1: Create a cart, add a product, and check fields", async ({
@@ -29,8 +31,6 @@ test.describe("Toolshop API Carts", () => {
     const addRes = await request.post(`${API_URL}/carts/${cartId}`, {
       data: { product_id: validProductId, quantity: 2 },
     });
-
-    // Check if the request was successful (should be 200)
     expect(addRes.status()).toBe(200);
 
     // 4. Read cart back and check fields
