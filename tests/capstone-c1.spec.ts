@@ -6,13 +6,15 @@ test.describe("Capstone C1 - Search by name", () => {
     const inventoryPage = new InventoryPage(page);
     await inventoryPage.goto();
 
-    const searchBox = page.getByRole("textbox", { name: "Search" });
-    await searchBox.fill("pliers");
-    await searchBox.press("Enter");
+    // Use the page object method, not manual locators
+    await inventoryPage.searchForProduct("pliers");
 
-    const firstProduct = page.locator(".card-title").first();
+    // Assert at least one result is shown
+    await expect(page.locator(".card-title").first()).toBeVisible();
 
-    // This dynamically waits for the text to appear and uses a regex to ignore case
-    await expect(firstProduct).toHaveText(/pliers/i);
+    // Check ALL results contain "pliers", not just the first one
+    await expect(
+      page.locator(".card-title").filter({ hasNotText: /pliers/i }),
+    ).toHaveCount(0);
   });
 });

@@ -33,4 +33,12 @@ test.describe("Capstone C4 - Add to cart", () => {
     expect(readData.cart_items).toHaveLength(1);
     expect(readData.cart_items[0].product_id).toBe(validProductId);
   });
+
+  // C5 check added to match the Notion claim
+  test("C5 Unknown cart returns 404", async ({ request }) => {
+    const response = await request.get(
+      `${API_URL}/carts/non-existent-id-12345`,
+    );
+    expect(response.status()).toBe(404);
+  });
 });
